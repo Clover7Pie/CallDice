@@ -3,6 +3,7 @@ import {chromium} from 'playwright'
 import {WebSocketServer} from 'ws'
 import {createServer} from 'vite'
 import {mkdir} from 'node:fs/promises'
+import {version} from '../src/room.js'
 
 // Only relays WebRTC negotiation on loopback. Game packets go over PeerJS data channels.
 const ws = new WebSocketServer({host:'127.0.0.1',port:0})
@@ -103,15 +104,17 @@ try {
   const code = await host.textContent('.code b')
   assert.match(code,/^[A-Z0-9]{6}$/)
   const newer = await browser.newPage()
+  const [major,minor] = version.split('.')
+  const guestVersion = `${major}.${Number(minor)+1}.0`
   await newer.route('**/src/room.js*',async route=>{
     const r = await route.fetch()
-    await route.fulfill({response:r,body:(await r.text()).replace("version = '0.0.0'","version = '0.1.0'")})
+    await route.fulfill({response:r,body:(await r.text()).replace(`version = '${version}'`,`version = '${guestVersion}'`)})
   })
   await watch(newer)
   await newer.fill('#code',code)
   await click(newer,'join')
   await newer.waitForSelector('#toast.show')
-  assert.match(await newer.textContent('#toast'),/房主 v0.0.0，訪客 v0.1.0。請房主更新/)
+  assert.ok((await newer.textContent('#toast')).includes(`房主 v${version}，訪客 v${guestVersion}。請房主更新`))
   await newer.close()
   const guest = await page()
   await join(guest,code)

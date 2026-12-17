@@ -1,8 +1,10 @@
-# 招喚骰 CallDice v0.0.0
+# 招喚骰 CallDice v0.1.0
 
 2～4 位玩家，每位玩家有六隻怪物。選一組同點骰子來餵食，先到 15 分獲勝。
 
 ## 開始遊戲
+
+從 [GitHub Pages 開始遊戲](https://clover7pie.github.io/CallDice/)。多人對戰時，請確認大家的版本號一致。
 
 直接以 Chrome 或 Edge 開啟專案根目錄的 [招喚骰.html](./招喚骰.html)。單人模式可離線遊玩，音樂在第一次互動後開始。按右上角書本查規則，喇叭可靜音，齒輪可調整音量。
 
@@ -39,6 +41,8 @@ npm run dev
 ```
 
 `npm run build` 產出靜態網站 `dist/` 及直開單檔 `招喚骰.html`。網站版可將整個 `dist/` 置於靜態 HTTPS 站台。使用 `npm run preview` 可預覽建置結果。若需自訂同主機配對服務，可在建置時設定 `VITE_SIGNAL_PORT`，此模式僅適合本機或區域網路測試，預設不配置 ICE 伺服器。
+
+GitHub Pages 從 `main` 分支的 `/docs` 目錄發布。更新線上版時，將建置完成的 `dist/` 內容同步到 `docs/`，保留 `docs/.nojekyll`，再將變更提交並推送到 `main`。
 
 | 命令 | 驗證範圍 |
 | --- | --- |
