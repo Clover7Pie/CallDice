@@ -1,0 +1,25 @@
+const shapes = {
+  play:'<path fill="currentColor" d="M6 4Q6 2 8 3L21 11Q22 12 21 13L8 21Q6 22 6 20Z"/>',
+  party:'<circle cx="9" cy="8" r="4"/><path d="M2 20v-2c0-3 3-5 7-5s7 2 7 5v2zM16 5a3 3 0 0 1 0 6m2 3q4 1 4 6h-3"/>',
+  enter:'<path d="M3 12h13m-5-5 5 5-5 5M14 3h6q1 0 1 1v16q0 1-1 1h-6"/>',
+  leave:'<path d="M14 12H2m5-5-5 5 5 5M11 3h8q1 0 1 1v16q0 1-1 1h-8"/>',
+  pencil:'<path d="m4 16 12-12q2-2 4 0t0 4L8 20l-6 2zM14 6l4 4M4 16l4 4"/>',
+  palette:'<path d="M12 22a10 10 0 1 1 10-10c0 6-7 1-8 5-1 2 2 5-2 5z"/><g fill="currentColor" stroke="none"><circle cx="6.5" cy="12" r="1.6"/><circle cx="9.5" cy="7" r="1.6"/><circle cx="15" cy="7" r="1.6"/><circle cx="18" cy="11" r="1.6"/></g>',
+  book:'<path d="M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15M5.5 9l3 .5m-3 4 3 .5M16 9.5l3-.5m-3 5 3-.5"/>',
+  sound:'<path fill="currentColor" d="M3 9h4l6-5v16l-6-5H3Z"/><path d="M16 9q3 3 0 6M19 5q6 7 0 14"/>',
+  mute:'<path fill="currentColor" d="M3 9h4l6-5v16l-6-5H3Z"/><path d="M17 10l5 5m0-5-5 5"/>',
+  gear:'<path d="m10 2-.7 2.6-2.2 1.2-2.5-.6-2.3 4 1.9 2v2L2.3 15l2.3 4 2.7-.6 2 1.1.7 2.5h4l.7-2.5 2-1.1 2.7.6 2.3-4-1.9-1.8v-2l1.9-2-2.3-4-2.5.6-2.2-1.2L14 2Z"/><circle cx="12" cy="12" r="3.2"/>',
+  left:'<path d="m15 5-7 7 7 7"/>',right:'<path d="m9 5 7 7-7 7"/>',
+  plus:'<path d="M4 12h16M12 4v16"/>',close:'<path d="M5 5l14 14M5 19 19 5"/>',
+  check:'<path d="m4 12 5 5L20 6"/>',copy:'<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16Q2 16 2 14V4q0-2 2-2h10q2 0 2 2"/>',
+  star:'<path fill="currentColor" d="m12 2 3.3 6.5 7 1.1-5 5 1.3 7L12 18l-6.6 3.6 1.3-7-5-5 7-1.1z"/>',
+  time:'<circle cx="12" cy="12" r="9.5"/><path d="M12 6v6l4 2"/>',
+  trophy:'<path d="M6 3h12v4q0 8-6 8T6 7ZM6 5H2q0 7 6 7m10-7h4q0 7-6 7m-4 3v5m-5 1h10"/>',
+  history:'<path d="M3 4v6h6M3 10a9 9 0 1 1 1 7m8-10v5l4 2"/>',
+  cursor:'<path stroke="white" stroke-width="1.5" fill="currentColor" d="M2 2l19 10-9 1-4 9z"/>',
+  bot:'<rect x="3" y="7" width="18" height="14" rx="4"/><path d="M12 7V3m-2 0h4M8 12v2m8-2v2m-6 3h4M1 12v4m22-4v4"/>',
+  key:'<circle cx="7.5" cy="15.5" r="5"/><path d="M11 12 21 2m-5 5 3 3m0-6 3 3"/>',
+  up:'<path d="M12 21V4m-7 7 7-7 7 7"/>',
+  bolt:'<path fill="currentColor" d="M14 2 4 14h7l-1 8 10-12h-8z"/>'
+}
+export const icon = key=>'<svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.35" stroke-linecap="round" stroke-linejoin="round">'+shapes[key]+'</svg>'
