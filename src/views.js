@@ -1,0 +1,201 @@
+import {icon as i} from './icons.js'
+import {asset} from './assets.js'
+import {palette,colors,version,difficulties,isAI,current} from './room.js'
+import {choices,resolve,monsters,faces,cap,nameOf,goal} from './game.js'
+
+export const h = s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;")
+const art = (f,angry=false)=>`<img class="art" draggable="false" alt="" src="${asset((angry?'rage':'monster')+'-'+f+'.webp')}">`
+export const paint = n => n<6 ? palette[n] : `linear-gradient(#878799 12%,${palette[n%6]} 78%)`
+const tools = (a,playing=false)=>`<nav>${playing?round('history','history','回合紀錄'):''}
+  ${round('rules','book','遊戲規則') }${round('mute',a.mute?'mute':'sound',a.mute?'開啟聲音':'靜音') }
+  ${round('settings','gear','設定') }</nav>`
+const round = (action,symbol,title)=>`<button class="round" data-do="${action}" title="${title}" aria-label="${title}">${i(symbol)}</button>`
+export const badge = m=>`<span class="id c${m.color%6}" style="background:${paint(m.color)}">${h(m.name)}</span>`
+const title = `<img class="title" src="${asset('title.webp')}" alt="招喚骰">`
+const brand = `<div class="brand">${title}<small>v${version}</small></div>`
+const total = n => `<span class="points">${i('trophy')}<b>${n}</b><small>/ ${goal}</small></span>`
+const copyCode = s => `<button class="code" data-do="copy" title="複製邀請碼">邀請碼 <b>${s.code}</b> ${i('copy')}</button>`
+function step(label,prop,value,symbol,locked=false) {
+  return `<div class="step"><span>${i(symbol)}${label}</span><div>
+  <button data-do="${prop}:-1" aria-label="減少${label}" ${locked?'disabled':''}>${i('left')}</button>
+  <strong>${value}</strong><button data-do="${prop}:1" aria-label="增加${label}" ${locked?'disabled':''}>${i('right')}</button>
+  </div></div>`
+}
+export function lobby(a) {
+  return `<section class="lobby">
+    <header><div class="profile">
+      <span class="portrait">${art(1)}</span>
+      <label class="id c${a.color%6}" style="background:${paint(a.color)}"><input aria-label="玩家 ID" id="player" autocomplete="off" spellcheck="false" value="${h(a.name)}">${i('pencil')}</label>
+      ${round('palette','palette','選擇玩家顏色')}
+    </div>${tools(a)}</header>
+    <div class="welcome">
+      <h1>${title}<span>CALL DICE</span></h1>
+      <div class="panel menu">
+        <button class="big gold start" data-do="solo">${i('play')}單人開始遊戲</button>
+        <div class="selectors">
+          ${step('AI 人數','bots',a.bots+' 人','party')}
+          ${step('AI 難度','level',difficulties[a.level],'bot')}
+        </div>
+        <div class="separator"><b>多人連線</b></div>
+        <button class="big blue" data-do="host">${i('party')}創建房間</button>
+        <div class="join"><label>${i('key')}<input id="code" aria-label="邀請碼" placeholder="邀請碼" maxlength="6" autocomplete="off" spellcheck="false"></label>
+        <button class="big green" data-do="join">${i('enter')}加入房間</button></div>
+      </div>
+    </div>
+    <span class="version">v${version}</span></section>`
+}
+export function swatches(chosen,members=[],id) {
+  return `<div class="swatches">${colors.map((c,n)=>{
+    const used = members.some(m=>m.id!==id && m.color===n)
+    return `<button style="background:${paint(n)}" class="${chosen===n?'selected':''}" title="${c}" aria-label="${c}" data-do="color:${n}" ${used?'disabled':''}>${used?'⊘':chosen===n?i('check'):''}</button>`
+  }).join('')}</div>`
+}
+export function room(s,id,a) {
+  const me = s.members.find(x=>x.id===id)
+  const counting = s.phase==='count'
+  return `<section class="room"><header>${brand}${tools(a)}</header>
+    <div class="panel waiting"><h2>冒險房間 <small>${s.members.length} / 4</small></h2>
+    ${copyCode(s)}
+    <div class="seats">${[0,1,2,3].map((n)=>{
+      const m = s.members[n]
+      if (!m) return `<div class="seat empty"><span>${n+1}</span>等待玩家加入${!id?'<button class="mini" data-do="bot">＋ 加入 AI</button>':''}</div>`
+      return `<div class="seat"><span>${n+1}</span>${badge(m)}<small>${!n?'房主':m.bot?'AI':''}${m===me?' · 你':''}</small>
+        ${m===me&&!counting?round('palette','palette','選擇玩家顏色'):''}
+        <strong class="${m.ready?'good':''}">${m.ready?'已準備':'未準備'}</strong>
+        ${m.bot&&!id?round('remove:'+m.id,'close','移除 AI'):''}</div>`
+    }).join('')}</div>
+    ${step('AI 難度','level',difficulties[s.level],'bot',!!id||counting)}
+    <div class="center">${counting?`<strong class="count">${s.tick}</strong>`:s.members.length<2?'邀請朋友或加入 AI 即可開始':'全員準備後倒數開始'}</div>
+    <footer><button class="big pale" data-do="leave">退出房間</button><button class="big ${me.ready?'grey':'gold'}" data-do="ready">${me.ready?'按下取消準備':'準備開始'}</button></footer>
+    </div></section>`
+}
+
+const pips = [[],[5],[1,9],[1,5,9],[1,3,7,9],[1,3,5,7,9],[1,3,4,6,7,9]]
+export const die = (f,cls='')=>`<span aria-label="${f} 點" class="die d${f} ${cls}">${pips[f].map(n=>`<b style="grid-area:${Math.ceil(n/3)} / ${(n-1)%3+1}"></b>`).join('')}</span>`
+function cube(f) {
+  const adjacent = faces.filter(n=>n!==f && n!==7-f)
+  const [a,b,c,d] = adjacent
+  return `<span class="cube">${[f,7-f,a,d,b,c].map(n=>die(n)).join('')}</span>`
+}
+function starRow(n,f) {
+  return `<div class="stars">${Array.from({length:cap(f)},(_,k)=>`<em class="${k<n?'filled':''}">${i('star')}</em>`).join('')}</div>`
+}
+function player(s,p,own,previews,active) {
+  const m = s.members[p], {stars,score} = s.game.players[p]
+  const up = p===s.game.current
+  return `<div class="player ${own?'self':'other'} ${up?'up':''}" data-player="${p}">
+    <div class="status">${badge(m)}<small>${m.proxy?'AI 代理':m.bot?'AI':own?'你':''}</small>
+    ${up?'<b class="turnTag">行動中</b>':''}
+    <span id="p${p}-0">${total(score)}</span></div>
+    <div class="cards">${faces.map(f=>{
+      const n = stars[f], hint = active && previews[f]
+      const classes = [n?'alive':'back',n===cap(f)-1?'near':'',hint?'able '+hint.outcome:''].join(' ')
+      return `<button class="card m${f} ${classes}" id="p${p}-${f}" data-do="${hint?'pick:':'info:'}${f}" data-face="${f}"
+        aria-label="${nameOf(f)} ${n} 星，進化值 ${cap(f)}${hint?'，選取 '+f+' 點':''}">
+        ${die(f)}<div class="creature">${art(f)}</div><b>${nameOf(f)}</b>
+        ${own?starRow(n,f):''}
+        <span class="fraction">${i('star')}${n}/${cap(f)}</span>
+      </button>`
+    }).join('')}</div>
+  </div>`
+}
+function previewText(result) {
+  const {outcome,gain,game} = result
+  const f = result.frames[0].face
+  if (outcome==='evolve') return '進化 +'+gain+' 分'
+  if (outcome==='rage') return '暴走'+(gain?' +'+gain+' 分':'')
+  return '成長 '+game.players[game.current].stars[f]+'/'+cap(f)
+}
+function diceRow(s,previews,active) {
+  const game = s.game
+  const grouped = choices(game)
+  const fresh = game.dice.slice(-game.drawn)
+  return `<div class="dice">${grouped.map(f=>{
+    const amount = game.dice.filter(x=>x===f).length, rolls = fresh.filter(x=>x===f).length
+    const result = previews[f]
+    return `<button class="group ${result?.outcome||''}" data-face="${f}" data-do="pick:${f}" ${active?'':'disabled'}>
+      <span class="heap">${Array.from({length:amount>3?1:amount},(_,j)=>s.phase==='roll'&&j<rolls?cube(f):die(f)).join('')}${amount>3?'<strong>×'+amount+'</strong>':''}</span>
+      <b>${nameOf(f)}</b>
+      ${result?`<small>${i(result.outcome==='rage'?'bolt':result.outcome==='grow'?'up':'star')}${previewText(result)}</small>`:''}
+    </button>`
+  }).join('')}</div>`
+}
+const delta = c => `${c.shield?'守護'+nameOf(c.shield)+'，':''}${c.f?nameOf(c.f):''}${c.n>0?'+':''}${c.n}${c.f?' 星':' 分'}`
+function describe(s,event) {
+  const affected = event.changes.filter(c=>c.p!==s.game.current)
+  if (!affected.length && ['steal','hit','rage'].includes(event.type)) return event.face===5?'清空中央骰子':'對手沒有損失'
+  return s.members.map((m,p)=>{
+    const changes = affected.filter(c=>c.p===p)
+    if (!changes.length) return ''
+    return `<span>${h(m.name)}　${changes.map(delta).join('、')}</span>`
+  }).join('')
+}
+const chooseTip = () => globalThis.matchMedia?.('(pointer:coarse)').matches ?
+  '輕點選取，長按預覽效果' : '選取後會拿走該點數的所有骰子'
+function center(s,active,previews) {
+  const event = s.phase==='fx'?s.events[0]:null
+  const who = h(current(s).name)
+  if (event) {
+    const {type,face,label} = event
+    return `<div class="action ${type} m${face}">
+      <div class="hero" id="hero">${art(face,type==='rage')}<span>${i(type==='rage'?'bolt':'star')}</span></div>
+      <div><small>${who} · ${face} 點</small><strong>${label}</strong>
+      <div class="effectText">${describe(s,event)}</div></div></div>
+      <div class="kept">${s.game.dice.length ? '中央剩餘 '+s.game.dice.length+' 顆' : '中央沒有剩餘骰子'}
+      ${choices(s.game).map(f=>`<span>${die(f)} × ${s.game.dice.filter(x=>x===f).length}</span>`).join('')}</div>`
+  }
+  return `<div class="prompt">
+    <strong>${s.phase==='roll'?who+' 擲骰中':active?'輪到你了！選擇一種點數':who+' 正在選擇'}</strong>
+    <span class="clock">${i('time')}<b id="time">30</b></span></div>
+    ${diceRow(s,previews,active)}
+    <div id="hint">${s.phase==='roll'?s.game.turn===1?'開局 3 顆 ＋ 本回合 3 顆':'本回合擲出 3 顆':active?chooseTip():'等待對手行動'}</div>`
+}
+export function board(s,id,a) {
+  const p = s.members.findIndex(m=>m.id===id)
+  const active = s.phase==='pick' && current(s).id===id && !isAI(current(s))
+  const previews = {}
+  if (s.phase==='pick') for (const f of choices(s.game)) previews[f] = resolve(s.game,f)
+  const opponents = Array.from({length:s.members.length-1},(_,j)=>player(s,(p+j+1)%s.members.length,false,{},false))
+  return `<section class="board">
+    <header>${brand}<button class="round exit" data-do="exit" aria-label="離開遊戲">${i('leave')}</button>
+    <strong class="roundNo">第 ${Math.ceil(s.game.turn/s.members.length)} 輪</strong>${tools(a,true)}</header>
+    <div class="opponents">${opponents.join('')}</div>
+    <section class="table">${center(s,active,previews)}</section>
+    ${player(s,p,true,previews,active)}
+  </section>${overlay(s,id)}`
+}
+function overlay(s,id) {
+  let body
+  if (s.phase==='end') {
+    const players = s.members.map((m,p)=>({m,...s.game.players[p]})).sort((a,b)=>b.score-a.score)
+    const winner = players[0].m
+    body = `<h2>${i('trophy')} ${winner.id===id?'你獲勝了！':h(winner.name)+' 獲勝！'}</h2>
+      <div class="winners">${players.map(({m,score},n)=>`<div class="seat">${n+1} ${badge(m)} ${total(score)}</div>`).join('')}</div>
+      <footer><button class="big pale" data-do="leave">回大廳</button>
+      ${!s.code||!id?`<button class="big gold" data-do="again">${s.code?'回到房間':'再玩一局'}</button>`:'等待房主返回房間'}</footer>`
+  } else if (s.phase==='count') body = `<h2>即將繼續遊戲</h2><div class="count">${s.tick}</div>`
+  else if (s.phase==='pause') {
+    const me = s.members.find(x=>x.id===id)
+    const voters = s.members.filter(x=>!x.missing&&!isAI(x))
+    body = `<h2>玩家斷線，已暫停</h2>${copyCode(s)}
+      ${s.members.filter(x=>x.missing).map(m=>`<div class="lost">${badge(m)}
+        ${m.open?'已開放席位，等候玩家加入':`<div>${['wait','ai','open'].map((choice,j)=>{
+          const votes = voters.filter(x=>(x.votes?.[m.id]||'wait')===choice).length
+          return `<button class="mini ${(me.votes?.[m.id]||'wait')===choice?'chosen':''}" data-do="vote:${m.id}:${choice}">${['等待','AI 代理','開放席位'][j]} ${votes}/${voters.length}</button>`
+        }).join('')}</div>${!id?`<div><button class="mini" data-do="force:${m.id}:ai">強制 AI 代理</button>
+        <button class="mini" data-do="force:${m.id}:open">強制開放席位</button></div>`:''}`}</div>`).join('')}
+      <button class="mini" data-do="exit">退出房間</button>`
+  } else return ''
+  return `<div class="overlay"><div class="panel waiting">${body}</div></div>`
+}
+export function details(f) {
+  const [name,limit,grow,rage,desc] = monsters[f]
+  return `<div class="detail">${art(f)}<div><strong>${f} · ${name}　★ ${limit}</strong><p>${grow}</p><p><b>${rage}</b>　${desc}</p></div></div>`
+}
+export const rules = `<p>先得到 <b>15 分</b>就獲勝。每回合自動擲 3 顆骰子，首回合加上 3 顆開局骰。點選一組點數，將該組全部餵給同點數的怪物，剩下的留給下一位。30 秒內未選就由 AI 代選一次。</p>
+  <p>每顆骰子是 1 星。低於進化值就發動一次<b>成長</b>，效果增加的星不再觸發成長。剛好達標就<b>進化</b>，獲得等同進化值的分數。超過則<b>暴走</b>，只發動暴走技能。兩者都會讓怪物歸零。</p>
+  <p>領先對手依分數、總星數、出手先後決定。怪物同星選點數較大的。崩落先扣石像鬼自己的星，再從星數最高的怪物開始保護。失去所有星的怪物回到未召喚狀態。</p>${faces.map(details).join('')}`
+export function log(s) {
+  return s.history.map(e=>`<div class="entry"><b>#${e.turn} · ${h(e.name)}</b>　${e.text}
+  <p>${e.details.map(c=>h(c.name)+' '+delta(c)).join(' ｜ ')}</p></div>`).join('')||'尚無回合紀錄'
+}

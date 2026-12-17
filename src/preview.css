@@ -1,0 +1,48 @@
+.board:has(.preview) #hint{visibility:hidden}
+.board .self .card.linked,.board .group:enabled.linked{
+  border-color:#fff7e1;box-shadow:0 0 0 4px #ff4541,0 0 19px 4px #ff473dc9,inset 0 0 12px #ff5a483d
+}
+.self .linked .creature .art{filter:drop-shadow(0 0 4px #ff382b)}
+.preview{position:fixed;inset:0;pointer-events:none;z-index:8;overflow:hidden}
+.impact{
+  position:absolute;translate:-50% -50%;display:flex;align-items:center;gap:3px;
+  font:1000 25px/1 system-ui,sans-serif;filter:drop-shadow(0 2px 2px #161c46aa)
+}
+.impact .minus,.impact .plus{paint-order:stroke fill;-webkit-text-stroke:3.5px white;color:#df2136}
+.impact .plus{color:#008945}
+.impact .shield{position:relative;display:grid;place-items:center;width:1.25em;height:1.4em;color:#683600;isolation:isolate}
+.impact .shield svg{position:absolute;height:100%;z-index:-1;fill:#ffce32;stroke:#fff4bf;stroke-width:2.7px}
+.arrows{position:absolute;inset:0;color:#ff403b;filter:drop-shadow(0 1px 1px #451332a8)}
+.arrows>path{stroke:currentColor;stroke-width:4;stroke-linecap:round;fill:none;marker-end:url(#arrow-tip)}
+.monster-tip{
+  z-index:1;
+  position:absolute;width:min(302px,calc(100% - 12px));padding:11px 14px;font-size:14px;
+  line-height:1.5;color:#fff;background:linear-gradient(140deg,#233f65fa,#231f46fa);
+  border:2px solid #ffedb8;border-radius:16px;box-shadow:0 3px 0 #33274f,0 7px 16px #08163363
+}
+.monster-tip>div{display:flex;align-items:center;gap:9px;color:#d2e7ff}
+.monster-tip>div strong{font-size:18px;color:#fff}
+.monster-tip span{display:flex;align-items:center;gap:5px;margin-left:auto;color:#ffdb59}
+.monster-tip p{margin-top:5px;font-weight:600}
+.monster-tip p b{color:#7affd2;margin-right:.6em;font-weight:900}
+.monster-tip p+p b{color:#ffad96}
+@media(max-width:760px){
+  .other .cards{row-gap:26px}
+  .table:has(.group){padding-bottom:38px}
+  .impact{font-size:15px;gap:1px}
+  .impact .minus,.impact .plus{-webkit-text-stroke:2.5px white}
+  .arrows>path{stroke-width:2.5}
+}
+@media(max-width:760px) and (max-height:810px){
+  .self .cards{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+  .self .card{font-size:clamp(11px,3vw,14px);gap:1px}
+  .self .card .die{--d:15px;width:15px;top:2px;left:2px}
+  .self .card .creature{height:clamp(32px,6.2svh,50px);margin-top:7px}
+  .self .stars{font-size:8px;gap:0}
+  .self .stars em{font-size:clamp(6px,1.85vw,10px)}
+}
+@media(max-width:760px),(max-height:740px){
+  .monster-tip{font-size:12px;padding:6px 10px;line-height:1.35;border-radius:12px}
+  .monster-tip>div strong{font-size:14px}
+  .monster-tip p{margin-top:3px}
+}
