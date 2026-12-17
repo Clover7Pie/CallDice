@@ -77,8 +77,34 @@ function cube(f) {
   const [a,b,c,d] = adjacent
   return `<span class="cube">${[f,7-f,a,d,b,c].map(n=>die(n)).join('')}</span>`
 }
-function starRow(n,f) {
-  return `<div class="stars">${Array.from({length:cap(f)},(_,k)=>`<em class="${k<n?'filled':''}">${i('star')}</em>`).join('')}</div>`
+const starPatterns = `<svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
+  ${[['feed','#fff'],['skill','#ff383e']].map(([source,color])=>`
+    <pattern id="star-${source}" width="6" height="6" patternUnits="userSpaceOnUse">
+      <rect width="6" height="6" fill="${color}"/>
+      <path d="M-1 7 7-1 M-1 1 1-1 M5 7 7 5" stroke="#808087" stroke-width="1.25"/>
+    </pattern>`).join('')}
+</defs></svg>`
+const rageStar = `<svg class="rage-star" role="img" aria-label="即將暴走" viewBox="0 0 40 40"
+  stroke-linecap="round" stroke-linejoin="round">
+  <path d="M24 4 28 14 39 15 30.5 22 33 33 24 27 14 33 17 22 8 15 19 14Z"
+    fill="#ff841e" stroke="#402239" stroke-width="2.2"/>
+  <path d="M3 8 Q10 9 10 2 M11 11 Q12 6 17 6 M2 27 7 21 M5 33 10 27 M14 39 18 35"
+    fill="none" stroke="#f97713" stroke-width="2.4"/>
+</svg>`
+
+function starRow(n,f,preview) {
+  const slots = Array(cap(f)).fill('').fill('filled',0,n)
+  // 進化與暴走會歸零，依結算順序只取歸零前本隻怪物增加的星。
+  let next = n
+  for (const {type,changes,game} of preview?.frames??[]) {
+    for (const change of changes) {
+      if (change.p!==game.current || change.f!==f || change.n<=0) continue
+      slots.fill(type==='feed'?'feed-star':'skill-star',next,next+change.n)
+      next += change.n
+    }
+  }
+  const stars = slots.map(cls=>`<em class="${cls}">${i('star')}</em>`).join('')
+  return `<div class="stars">${stars}${preview?.outcome==='rage'?rageStar:''}</div>`
 }
 function player(s,p,own,previews,active) {
   const m = s.members[p], {stars,score} = s.game.players[p]
@@ -93,7 +119,7 @@ function player(s,p,own,previews,active) {
       return `<button class="card m${f} ${classes}" id="p${p}-${f}" data-do="${hint?'pick:':'info:'}${f}" data-face="${f}"
         aria-label="${nameOf(f)} ${n} 星，進化值 ${cap(f)}${hint?'，選取 '+f+' 點':''}">
         ${die(f)}<div class="creature">${art(f)}</div><b>${nameOf(f)}</b>
-        ${own?starRow(n,f):''}
+        ${own?starRow(n,f,hint):''}
         <span class="fraction">${i('star')}${n}/${cap(f)}</span>
       </button>`
     }).join('')}</div>
@@ -157,6 +183,7 @@ export function board(s,id,a) {
   if (s.phase==='pick') for (const f of choices(s.game)) previews[f] = resolve(s.game,f)
   const opponents = Array.from({length:s.members.length-1},(_,j)=>player(s,(p+j+1)%s.members.length,false,{},false))
   return `<section class="board">
+    ${active?starPatterns:''}
     <header>${brand}<button class="round exit" data-do="exit" aria-label="離開遊戲">${i('leave')}</button>
     <strong class="roundNo">第 ${Math.ceil(s.game.turn/s.members.length)} 輪</strong>${tools(a,true)}</header>
     <div class="opponents">${opponents.join('')}</div>

@@ -3,6 +3,25 @@
   border-color:#fff7e1;box-shadow:0 0 0 4px #ff4541,0 0 19px 4px #ff473dc9,inset 0 0 12px #ff5a483d
 }
 .self .linked .creature .art{filter:drop-shadow(0 0 4px #ff382b)}
+.linked .stars .feed-star path{fill:url(#star-feed)}
+.linked .stars .skill-star path{fill:url(#star-skill)}
+.linked .stars :is(.feed-star,.skill-star) .ico{stroke:#342b43;stroke-width:1.7px}
+.self .stars{position:relative;width:100%}
+.rage-star{
+  display:none;position:absolute;right:3%;bottom:100%;width:min(23%,36px);
+  pointer-events:none;filter:drop-shadow(0 1px 1px #fff8d8);transform-origin:25% 85%
+}
+.linked .rage-star{display:block}
+@media(prefers-reduced-motion:no-preference){
+  .linked .rage-star{animation:rage-pop .46s ease-out both}
+}
+@keyframes rage-pop{
+  0%{transform:translate(-25%,40%) rotate(-20deg) scale(.2)}
+  42%{transform:translateY(-17%) rotate(8deg) scale(1.1)}
+  68%{transform:translateY(4%) rotate(-5deg) scale(.94)}
+  84%{transform:translateY(-6%) rotate(3deg)}
+  100%{transform:none}
+}
 .preview{position:fixed;inset:0;pointer-events:none;z-index:8;overflow:hidden}
 .impact{
   position:absolute;translate:-50% -50%;display:flex;align-items:center;gap:3px;
@@ -39,6 +58,7 @@
   .self .card .die{--d:15px;width:15px;top:2px;left:2px}
   .self .card .creature{height:clamp(32px,6.2svh,50px);margin-top:7px}
   .self .stars{font-size:8px;gap:0}
+  .rage-star{width:min(34%,24px);bottom:calc(100% + 2em);right:2%}
   .self .stars em{font-size:clamp(6px,1.85vw,10px)}
 }
 @media(max-width:760px),(max-height:740px){

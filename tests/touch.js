@@ -27,11 +27,15 @@ try {
   const monster = p.locator('.self .card[data-face="'+face+'"]')
   assert.ok((await tip.innerText()).includes(await monster.locator(':scope > b').textContent()))
   assert.match(await tip.innerText(),/成長[\s\S]+暴走/)
+  const previewStars = ()=>monster.locator('.stars em svg path').evaluateAll(paths=>
+    paths.filter(path=>getComputedStyle(path).fill.startsWith('url(')).length)
+  assert.ok(await previewStars()>0,'手機長按放開後保留預覽星')
   assert.equal(await p.locator('#hint').isVisible(),false)
   await p.screenshot({path:'artifacts/preview.png'})
   await button.tap()
   await p.waitForSelector('.action',{timeout:1500})
   assert.equal(await tip.isVisible(),false)
+  assert.equal(await previewStars(),0,'正式出手時清除預覽星')
   assert.deepEqual(errors,[])
   console.log('Touch preview stays on turn, tap commits')
 } finally {await browser.close()}
