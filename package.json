@@ -2,7 +2,7 @@
   "name": "calldice",
   "private": true,
   "type": "module",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "scripts": {
     "dev": "vite",
     "test": "node --test tests/*.test.js",
