@@ -37,7 +37,9 @@
 .self .cards{gap:clamp(7px,1vw,17px)}
 .self .card{border:3px solid #332f54;border-radius:17px;box-shadow:inset 0 0 0 3px #ffffffe5,0 4px #2a2b48;padding:6px 0 9px;gap:4px;font-size:clamp(16px,1.45vw,21px)}
 .self .card.able{border-color:#ffcf40;box-shadow:inset 0 0 0 3px #fff,0 4px #ba6813,0 0 16px #ffe481ad}
-.self .card.rage{border-color:#ff846c;box-shadow:inset 0 0 0 3px #fff,0 4px #ba3d17,0 0 16px #ff5624ad}
+.self .card.grow{border-color:#2fbf71;box-shadow:inset 0 0 0 3px #fff,0 4px #14804b,0 0 16px #7affd2ad}
+.self .card.evolve{border-color:#ffb400;box-shadow:inset 0 0 0 3px #fff,0 4px #ba6813,0 0 16px #ffcb37ad}
+.self .card.rage{border-color:#ff4d3a;box-shadow:inset 0 0 0 3px #fff,0 4px #ba2a17,0 0 16px #ffad96ad}
 .self .creature{height:clamp(67px,12.5vh,143px);margin-top:0}
 .self .card>b{text-shadow:0 1px white}
 .stars{gap:1px}
@@ -55,8 +57,9 @@
 .dice{gap:clamp(7px,1.2vw,20px);width:100%;flex-wrap:wrap}
 .group{display:grid;justify-items:center;gap:6px;min-width:clamp(107px,10.6vw,164px);padding:8px 11px;background:#1529448f;border:2px solid #dbf9ff77;border-radius:20px;font-size:16px;text-shadow:inherit}
 .group:enabled{border-color:#fffbe5d9;box-shadow:0 3px 0 #182a4c80}
-.group.evolve{border-color:#ffe16c;background:#7e480fa1}
-.group.rage{border-color:#ffa490;background:#772c43b0}
+.group.grow{border-color:#2fbf71}
+.group.evolve{border-color:#ffb400;background:#7e480fa1}
+.group.rage{border-color:#ff4d3a;background:#772c43b0}
 .group:enabled:hover{box-shadow:0 0 15px #ffec9b;transform:translateY(-4px)}
 .heap{--d:clamp(38px,5.7vh,60px);min-height:calc(var(--d) + 10px);margin-bottom:2px}
 .heap .die{padding:calc(var(--d)*.12)}

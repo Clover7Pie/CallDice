@@ -50,8 +50,12 @@ try {
     })
   })
   const crosses = (points,r)=>points.some(({x,y})=>x>=r.x && x<=r.x+r.width && y>=r.y && y<=r.y+r.height)
-  const red = el=>el.evaluate(node=>[...getComputedStyle(node).boxShadow.matchAll(/rgb\((\d+), (\d+), (\d+)\)/g)]
-    .some(([,r,g,b])=>r>220 && g<110 && b<110))
+  // 移入時外圈是淺藍圓角框（outline），結果色框（成長綠、進化橘黃、暴走紅）保留在邊框。
+  const lit = el=>el.evaluate(node=>{
+    const {outlineStyle,outlineWidth,outlineColor} = getComputedStyle(node)
+    return outlineStyle==='solid' && outlineWidth==='4px' && outlineColor==='rgb(143, 220, 255)'
+  })
+  const frame = el=>el.evaluate(node=>getComputedStyle(node).borderTopColor)
   const starColors = f=>card(0,f).locator('.stars em svg path').evaluateAll(paths=>paths.map(path=>{
     const fill = getComputedStyle(path).fill
     if (fill==='rgb(255, 191, 24)') return '金'
@@ -90,13 +94,14 @@ try {
 
   await mount([{2:2},{2:4},{},{}])
   await group(2).hover()
-  assert.ok(await red(card(0,2)),'移入骰子時，自己的對應怪物應紅色高亮')
+  assert.ok(await lit(card(0,2)),'移入骰子時，自己的對應怪物應套淺藍外框')
+  assert.equal(await frame(card(0,2)),'rgb(47, 191, 113)','成長應為綠色框，hover 不覆蓋結果色')
   assert.match(await tip.innerText(),/哥布林\s+2 點\s+2\/5/)
   await card(0,2).hover()
-  assert.ok(await red(group(2)),'移入己方怪物時，對應骰子應紅色高亮')
+  assert.ok(await lit(group(2)),'移入己方怪物時，對應骰子應套淺藍外框')
   await card(1,2).hover()
   assert.match(await tip.innerText(),/哥布林\s+2 點\s+4\/5/)
-  assert.equal(await red(group(2)),false)
+  assert.equal(await lit(group(2)),false)
   await page.mouse.move(0,0)
   assert.equal(await tip.isVisible(),false)
 
@@ -170,7 +175,7 @@ try {
   assert.equal(await mark('哥布林 +1 星').count(),0)
   await card(0,1).hover()
   assert.match(await tip.innerText(),/史萊姆\s+1 點\s+0\/5/)
-  assert.equal(await red(group(2)),false)
+  assert.equal(await lit(group(2)),false)
 
   for (const [width,height] of [[1912,922],[1366,768],[1024,768],[768,1024],[390,844],[360,640]]) {
     await page.setViewportSize({width,height})

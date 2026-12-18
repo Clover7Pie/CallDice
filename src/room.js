@@ -1,6 +1,6 @@
 import { startGame, nextTurn, resolve, chooseAI, faces } from './game.js'
 
-export const version = '0.2.3'
+export const version = '0.2.4'
 export const difficulties = ['簡單','普通','困難']
 export const colors = ['紅','藍','綠','黃','紫','棕','灰紅','灰藍','灰綠','灰黃','灰紫','灰棕']
 export const palette = ['#e44955','#277eee','#0eaa70','#ffc529','#904fe2','#916049']

@@ -1,8 +1,8 @@
 .board:has(.preview) #hint{visibility:hidden}
+/* 保留成長／進化／暴走的結果色框，外面另套一圈淺藍圓角框（outline 會跟著圓角走）。 */
 .board .self .card.linked,.board .group:enabled.linked{
-  border-color:#fff7e1;box-shadow:0 0 0 4px #ff4541,0 0 19px 4px #ff473dc9,inset 0 0 12px #ff5a483d
+  outline:4px solid #8fdcff;outline-offset:4px;z-index:2
 }
-.self .linked .creature .art{filter:drop-shadow(0 0 4px #ff382b)}
 .linked .stars .feed-star path{fill:url(#star-feed)}
 .linked .stars .skill-star path{fill:url(#star-skill)}
 .linked .stars :is(.feed-star,.skill-star) .ico{stroke:#342b43;stroke-width:1.7px}
