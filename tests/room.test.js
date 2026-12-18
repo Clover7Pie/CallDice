@@ -1,6 +1,7 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {cleanName,makeRoom,join,begin,disconnect,command,advance,takeOver,current,addBot,settleProxies} from '../src/room.js'
+import {readFileSync} from 'node:fs'
+import {cleanName,makeRoom,join,begin,disconnect,command,advance,takeOver,current,addBot,settleProxies,version} from '../src/room.js'
 function two() {
   const s = makeRoom({name:'甲',color:1,level:1},'ABC123')
   join(s,{name:'乙',color:1})
@@ -98,4 +99,10 @@ test('分段結算完才顯示結算，原房再戰清除準備並保留成員',
   assert.equal(s.phase,'room')
   assert.equal(s.code,'ABC123')
   assert.deepEqual(s.members.map(x=>x.ready),[false,false,true])
+})
+
+test('遊戲內版號與 package.json、README 標題一致，連線才不會誤判版本',()=>{
+  const pkg = JSON.parse(readFileSync('package.json','utf8')).version
+  assert.equal(version,pkg)
+  assert.match(readFileSync('README.md','utf8').split(/\r?\n/)[0],new RegExp(' v'+pkg.replaceAll('.','\\.')+'$'))
 })
