@@ -1,7 +1,7 @@
 import {icon as i} from './icons.js'
 import {asset} from './assets.js'
 import {palette,colors,version,difficulties,isAI,current} from './room.js'
-import {choices,resolve,monsters,faces,cap,nameOf,goal} from './game.js'
+import {choices,previewMove,monsters,faces,cap,nameOf,goal} from './game.js'
 
 export const h = s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;")
 const art = (f,angry=false)=>`<img class="art" draggable="false" alt="" src="${asset((angry?'rage':'monster')+'-'+f+'.webp')}">`
@@ -184,7 +184,7 @@ export function board(s,id,a) {
   const p = s.members.findIndex(m=>m.id===id)
   const active = s.phase==='pick' && current(s).id===id && !isAI(current(s))
   const previews = {}
-  if (s.phase==='pick') for (const f of choices(s.game)) previews[f] = resolve(s.game,f)
+  if (s.phase==='pick') for (const f of choices(s.game)) previews[f] = previewMove(s.game,f)
   const opponents = Array.from({length:s.members.length-1},(_,j)=>player(s,(p+j+1)%s.members.length,false,{},false))
   return `<section class="board">
     ${active?starPatterns:''}

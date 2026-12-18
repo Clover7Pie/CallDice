@@ -1,12 +1,14 @@
 import './preview.css'
-import {monsters,nameOf,resolve} from './game.js'
+import {monsters,nameOf,previewMove} from './game.js'
 import {icon} from './icons.js'
 
-function tooltip(face,stars) {
+function tooltip(face,stars,removeCount) {
   const [name,limit,grow,rage,desc,evolve] = monsters[face]
+  const dice = removeCount ? `<span class="removal-dice" role="img" aria-label="隨機移除 ${removeCount} 顆骰子，點數未知">
+    ${'<span class="die removal-die" aria-hidden="true">?</span>'.repeat(removeCount)}</span>` : ''
   return `<div class="monster-tip" role="tooltip" id="monster-tip">
     <div><strong>${name}</strong> ${face} 點 <span>${icon('star')} ${stars}/${limit}</span></div>
-    <p><b>成長</b>${grow}</p>
+    <p><b>成長</b>${grow}${dice}</p>
     ${evolve?`<p><b class="evolve">進化</b>${evolve}</p>`:''}
     <p><b class="rage">暴走</b><strong>${rage}</strong>　${desc}</p>
   </div>`
@@ -97,7 +99,7 @@ function guardPath(a,b,compact,theft) {
   return `M${a.x} ${a.y+pad} C${a.x} ${bend},${b.x+offset*2} ${bend},${b.x+offset} ${b.y+pad}`
 }
 
-function collectImpacts(game,face) {
+function collectImpacts(game,face,frames) {
   const marks = new Map(), guards = []
   let theft
   function mark(p,f) {
@@ -106,7 +108,7 @@ function collectImpacts(game,face) {
     return marks.get(id)
   }
   // 跳過餵食與進化、暴走時的歸零，只標技能影響與得分。
-  for (const {type,changes} of resolve(game,face).frames) {
+  for (const {type,changes} of frames) {
     if (type==='feed') continue
     for (const {p,f,n,shield} of changes) {
       if (p===game.current && f && n<0) continue
@@ -125,8 +127,8 @@ function collectImpacts(game,face) {
   return {marks:[...marks.values()],guards,theft}
 }
 
-function drawImpacts(board,layer,game,face) {
-  const {marks,guards,theft} = collectImpacts(game,face)
+function drawImpacts(board,layer,game,face,frames) {
+  const {marks,guards,theft} = collectImpacts(game,face,frames)
   const compact = matchMedia('(max-width:760px)').matches
   for (const m of marks) {
     const {f,n,blocked,own} = m
@@ -191,15 +193,16 @@ export function bindPreviews(board,game) {
     anchor = el
     const face = Number(el.dataset.face)
     const player = el.closest('.player')?.dataset.player ?? game.current
+    const preview = el.matches('.group:enabled,.card.able') ? previewMove(game,face) : null
     layer = document.createElement('div')
     layer.className = 'preview'
-    layer.innerHTML = tooltip(face,game.players[player].stars[face])
+    layer.innerHTML = tooltip(face,game.players[player].stars[face],preview?.removeCount)
     board.append(layer)
     el.setAttribute('aria-describedby','monster-tip')
-    if (el.matches('.group:enabled,.card.able')) {
+    if (preview) {
       board.querySelectorAll(`.self .card[data-face="${face}"],.group[data-face="${face}"]`)
         .forEach(node=>node.classList.add('linked'))
-      drawImpacts(board,layer,game,face)
+      drawImpacts(board,layer,game,face,preview.frames)
     }
     placeTip(board,el,layer.querySelector('.monster-tip'))
   }

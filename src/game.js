@@ -6,7 +6,7 @@ export const monsters = [
   ['哥布林', 5, '偷取領先對手星數最多的怪物 1 星。', '大搶劫', '從每位有分數的對手身上搶走 1 分。'],
   ['石像鬼', 6, '守護常駐，有星時代替己方怪物承受扣星和偷星，超出的傷害由原目標承受。', '崩落', '每位對手的所有怪物各失去 1 星。'],
   ['狼人', 5, '領先對手星數最多的怪物失去 1 星。', '狼嚎', '每位對手星數最多的怪物失去 3 星。'],
-  ['旋風鳥', 7, '沒有成長效果。', '龍捲', '清空中央，每位對手星數最多的怪物失去 1 星。', '得 5 分，場中央剩下的骰子每顆再得 1 分，之後清空中央。'],
+  ['旋風鳥', 7, '隨機移除中央 2 顆骰子，不足 2 顆時全部移除。', '龍捲', '清空中央，每位對手星數最多的怪物失去 1 星。', '得 5 分，場中央剩下的骰子每顆再得 1 分，之後清空中央。'],
   ['惡魔', 4, '每位對手星數最多的怪物失去 1 星。', '血之契約', '每位對手失去 2 分，最低 0 分。']
 ]
 export const nameOf = f => monsters[f][0]
@@ -39,12 +39,20 @@ function opponents(game) {
 }
 
 export function resolve(before, face, record = true) {
+  return resolveMove(before,face,record,Math.random)
+}
+
+export function previewMove(before, face, record = true) {
+  return resolveMove(before,face,record)
+}
+
+function resolveMove(before, face, record, random) {
   if (!faces.includes(face) || !before.dice.includes(face)) throw Error('場上沒有這個點數')
   const game = copy(before)
   const {players, current} = game
   const me = players[current], others = opponents(before), leader = others[0]
   const frames = []
-  let changes = []
+  let changes = [], removeCount = 0
   function frame(type, label) {
     if (!record) return
     frames.push({type, label, face, changes, game:copy(game)})
@@ -94,6 +102,18 @@ export function resolve(before, face, record = true) {
       }
       case 3: frame('shield','石像鬼展開守護'); break
       case 4: frame('hit',hit(leader,1) ? '狼人突襲' : '對手沒有可攻擊的怪物'); break
+      case 5: {
+        removeCount = Math.min(2,game.dice.length)
+        if (!removeCount || !random) break
+        const remaining = game.dice.slice(), removed = []
+        for (let i=0;i<removeCount;i++) {
+          const index = Math.floor(random()*remaining.length)
+          removed.push(...remaining.splice(index,1))
+        }
+        game.dice = remaining
+        frame('grow',`旋風鳥移除 ${removeCount} 顆骰子（${removed.join('、')} 點）`)
+        break
+      }
       case 6:
         others.forEach(p => hit(p,1))
         frame('hit','惡魔襲擊所有對手')
@@ -134,7 +154,7 @@ export function resolve(before, face, record = true) {
     }
     frame('rage',nameOf(face)+'暴走！'+monsters[face][3])
   }
-  return {game, frames, outcome, win:me.score >= goal, gain:me.score-before.players[current].score}
+  return {game, frames, outcome, removeCount, win:me.score >= goal, gain:me.score-before.players[current].score}
 }
 
 function value(game,p) {
@@ -157,21 +177,41 @@ function forecast(game) {
   let total = 0
   for (const [dice,weight] of possibilities) {
     const next = nextTurn(game,dice)
-    const outcomes = choices(next).map(f => resolve(next,f,false).game)
+    const outcomes = choices(next).map(f => previewMove(next,f,false).game)
     const best = outcomes.sort((a,b) => advantage(b,next.current)-advantage(a,next.current))[0]
     total += weight*advantage(best,p)
   }
   return total/216
 }
+
+// 旋風鳥成長會改變留給下一位玩家的骰子，按每組點數能抽出的配對數加權。
+function forecastMove({game,removeCount}) {
+  if (!removeCount) return forecast(game)
+  if (removeCount===game.dice.length) return forecast({...game,dice:[]})
+  const values = choices(game)
+  const counts = values.map(f => game.dice.filter(d => d===f).length)
+  let total = 0, pairs = 0
+  for (let i=0;i<values.length;i++) for (let j=i;j<values.length;j++) {
+    const weight = i===j ? counts[i]*(counts[i]-1)/2 : counts[i]*counts[j]
+    if (!weight) continue
+    const dice = game.dice.slice()
+    dice.splice(dice.indexOf(values[i]),1)
+    dice.splice(dice.indexOf(values[j]),1)
+    total += weight*forecast({...game,dice})
+    pairs += weight
+  }
+  return total/pairs
+}
+
 export function chooseAI(game, level = 1) {
   const moves = choices(game)
   if (level === 0 && Math.random() < .35) return moves[Math.floor(Math.random()*moves.length)]
   let best = -Infinity, face = moves[0]
   for (const f of moves) {
-    const result = resolve(game,f,false)
+    const result = previewMove(game,f,false)
     if (result.win) return f
     const score = level === 0 ? result.gain+Math.random() :
-      level === 2 ? forecast(result.game) : advantage(result.game,game.current)
+      level === 2 ? forecastMove(result) : advantage(result.game,game.current)
     if (score > best) { face = f; best = score }
   }
   return face

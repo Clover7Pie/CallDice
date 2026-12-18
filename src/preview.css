@@ -41,11 +41,20 @@
 }
 .monster-tip>div{display:flex;align-items:center;gap:9px;color:#d2e7ff}
 .monster-tip>div strong{font-size:18px;color:#fff}
-.monster-tip span{display:flex;align-items:center;gap:5px;margin-left:auto;color:#ffdb59}
+.monster-tip>div>span{display:flex;align-items:center;gap:5px;margin-left:auto;color:#ffdb59}
 .monster-tip p{margin-top:5px;font-weight:600}
 .monster-tip p b{color:#7affd2;margin-right:.6em;font-weight:900}
 .monster-tip p b.evolve{color:#ffcb37}
 .monster-tip p b.rage{color:#ffad96}
+.removal-dice{display:inline-flex;gap:5px;margin-left:5px;vertical-align:middle}
+.removal-die{
+  --d:20px;place-items:center;grid-template:none;padding:0;border-width:1px;
+  color:#342441;font-weight:900;line-height:1;box-shadow:0 1px #d5a476
+}
+.removal-die::after{
+  content:'×';position:absolute;top:-5px;right:-3px;color:#df2136;font:1000 15px/1 system-ui,sans-serif;
+  paint-order:stroke fill;-webkit-text-stroke:2px #fff1ce
+}
 @media(max-width:760px){
   .other .cards{row-gap:26px}
   .table:has(.group){padding-bottom:38px}

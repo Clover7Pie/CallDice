@@ -78,8 +78,8 @@ test('大廳直接顯示玩法與說明書提示，但不含細節補充',()=>{
   assert.ok(!html.includes('30 秒'))
 })
 
-test('旋風鳥沒有成長效果，只有它多一欄進化說明',()=>{
-  assert.ok(rules.includes('沒有成長效果。'))
+test('旋風鳥有隨機移除骰子的成長說明，只有它多一欄進化說明',()=>{
+  assert.ok(details(5).includes('隨機移除中央 2 顆骰子，不足 2 顆時全部移除。'))
   assert.equal(rules.match(/<b>進化<\/b>　得 5 分/g).length,1)
   assert.ok(details(5).includes('每顆再得 1 分'))
   assert.ok(!details(4).includes('<b>進化</b>'))

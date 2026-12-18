@@ -1,6 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {startGame,resolve,chooseAI,faces,cap,nextTurn,goal,choices} from '../src/game.js'
+import {startGame,resolve,previewMove,chooseAI,faces,cap,nextTurn,goal,choices} from '../src/game.js'
 
 function setup(dice,starLists,scores=[]) {
   const g = startGame(starLists.length,0)
@@ -75,6 +75,33 @@ test('大搶劫只收實際分數，也可觸發 15 分勝利',()=>{
   const r = resolve(setup(times(2,6),[{},{},{},{}],[13,0,3,5]),2)
   assert.deepEqual(r.game.players.map(p=>p.score),[15,0,2,4])
   assert.equal(r.win,true)
+})
+test('旋風鳥只在結算抽骰，可移除兩顆同點數骰子，餘骰不足時全移除',t=>{
+  const g = setup([5,2,1,2,4,5],[{},{}])
+  const one = setup([5,6],[{},{}])
+  const none = setup([5,5],[{},{}])
+  const samples = [.52,.04,0]
+  const random = t.mock.method(Math,'random',()=>samples.shift())
+  const preview = previewMove(g,5)
+  assert.equal(preview.removeCount,2)
+  assert.equal(preview.game.players[0].stars[5],2)
+  assert.deepEqual(preview.game.dice,[2,1,2,4])
+  assert.equal(previewMove(one,5).removeCount,1)
+  assert.equal(previewMove(none,5).removeCount,0)
+  assert.ok(choices(g).includes(chooseAI(g,2)))
+  assert.equal(random.mock.callCount(),0)
+
+  const result = resolve(g,5)
+  assert.deepEqual(result.frames.map(f=>f.type),['feed','grow'])
+  assert.deepEqual(result.frames[0].game.dice,[2,1,2,4])
+  assert.deepEqual(result.game.dice,[1,4])
+  assert.match(result.frames[1].label,/2、2 點/)
+  assert.deepEqual(g.dice,[5,2,1,2,4,5])
+  const lastDie = resolve(one,5)
+  assert.deepEqual(lastDie.game.dice,[])
+  assert.match(lastDie.frames[1].label,/6 點/)
+  assert.deepEqual(resolve(none,5).frames.map(f=>f.type),['feed'])
+  assert.equal(random.mock.callCount(),3)
 })
 test('旋風鳥進化含餘骰，暴走清場且扣星',()=>{
   assert.equal(cap(5),7)
