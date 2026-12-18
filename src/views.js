@@ -42,6 +42,7 @@ export function lobby(a) {
         <button class="big green" data-do="join">${i('enter')}加入房間</button></div>
       </div>
     </div>
+    <aside class="panel guide" aria-label="遊戲玩法">${guide}</aside>
     <span class="version">v${version}</span></section>`
 }
 export function swatches(chosen,members=[],id) {
@@ -84,7 +85,7 @@ const starPatterns = `<svg width="0" height="0" aria-hidden="true" style="positi
       <path d="M-1 7 7-1 M-1 1 1-1 M5 7 7 5" stroke="#808087" stroke-width="1.25"/>
     </pattern>`).join('')}
 </defs></svg>`
-const rageStar = `<svg class="rage-star" role="img" aria-label="即將暴走" viewBox="0 0 40 40"
+const rageSvg = (cls,label,held='') => `<svg class="${cls}${held}" role="img" aria-label="${label}" viewBox="0 0 40 40"
   stroke-linecap="round" stroke-linejoin="round">
   <path d="M24 4 28 14 39 15 30.5 22 33 33 24 27 14 33 17 22 8 15 19 14Z"
     fill="#ff841e" stroke="#402239" stroke-width="2.2"/>
@@ -92,7 +93,8 @@ const rageStar = `<svg class="rage-star" role="img" aria-label="即將暴走" vi
     fill="none" stroke="#f97713" stroke-width="2.4"/>
 </svg>`
 
-function starRow(n,f,preview) {
+// held：選骰後進入結算，暴走星沿用預覽時的位置，直到暴走動畫播完。
+function starRow(n,f,preview,held=false) {
   const slots = Array(cap(f)).fill('').fill('filled',0,n)
   // 進化與暴走會歸零，依結算順序只取歸零前本隻怪物增加的星。
   let next = n
@@ -104,11 +106,12 @@ function starRow(n,f,preview) {
     }
   }
   const stars = slots.map(cls=>`<em class="${cls}">${i('star')}</em>`).join('')
-  return `<div class="stars">${stars}${preview?.outcome==='rage'?rageStar:''}</div>`
+  return `<div class="stars">${stars}${preview?.outcome==='rage'?rageSvg('rage-star','即將暴走'):held?rageSvg('rage-star','即將暴走',' held'):''}</div>`
 }
 function player(s,p,own,previews,active) {
   const m = s.members[p], {stars,score} = s.game.players[p]
   const up = p===s.game.current
+  const raging = own && up && s.phase==='fx' && s.events.some(e=>e.type==='rage')
   return `<div class="player ${own?'self':'other'} ${up?'up':''}" data-player="${p}">
     <div class="status">${badge(m)}<small>${m.proxy?'AI 代理':m.bot?'AI':own?'你':''}</small>
     ${up?'<b class="turnTag">行動中</b>':''}
@@ -119,7 +122,7 @@ function player(s,p,own,previews,active) {
       return `<button class="card m${f} ${classes}" id="p${p}-${f}" data-do="${hint?'pick:':'info:'}${f}" data-face="${f}"
         aria-label="${nameOf(f)} ${n} 星，進化值 ${cap(f)}${hint?'，選取 '+f+' 點':''}">
         ${die(f)}<div class="creature">${art(f)}</div><b>${nameOf(f)}</b>
-        ${own?starRow(n,f,hint):''}
+        ${own?starRow(n,f,hint,raging && f===s.events[0].face):''}
         <span class="fraction">${i('star')}${n}/${cap(f)}</span>
       </button>`
     }).join('')}</div>
@@ -215,13 +218,43 @@ function overlay(s,id) {
   } else return ''
   return `<div class="overlay"><div class="panel waiting">${body}</div></div>`
 }
+const gargoyleNote = '崩落先扣石像鬼自己的星，再從星數最高的怪物開始保護。'
 export function details(f) {
   const [name,limit,grow,rage,desc] = monsters[f]
-  return `<div class="detail">${art(f)}<div><strong>${f} · ${name}　★ ${limit}</strong><p>${grow}</p><p><b>${rage}</b>　${desc}</p></div></div>`
+  return `<div class="detail">${art(f)}<div><strong>${f} · ${name}　★ ${limit}</strong><p>${grow}</p><p><b>${rage}</b>　${desc}</p></div>
+    ${f===3?`<p class="detail-note">${gargoyleNote}</p>`:''}</div>`
 }
-export const rules = `<p>先得到 <b>15 分</b>就獲勝。每回合自動擲 3 顆骰子，首回合加上 3 顆開局骰。點選一組點數，將該組全部餵給同點數的怪物，剩下的留給下一位。30 秒內未選就由 AI 代選一次。</p>
-  <p>每顆骰子是 1 星。低於進化值就發動一次<b>成長</b>，效果增加的星不再觸發成長。剛好達標就<b>進化</b>，獲得等同進化值的分數。超過則<b>暴走</b>，只發動暴走技能。兩者都會讓怪物歸零。</p>
-  <p>領先對手依分數、總星數、出手先後決定。怪物同星選點數較大的。崩落先扣石像鬼自己的星，再從星數最高的怪物開始保護。失去所有星的怪物回到未召喚狀態。</p>${faces.map(details).join('')}`
+
+const star = `<span class="st">${i('star')}</span>`
+const points = `<span class="pt">${i('trophy')}</span>`
+// 「食物」是可聚焦的小框：滑鼠移上、鍵盤聚焦或（觸控）輕點，都會高亮第一句的「帶走的骰子會成為食物」。
+const food = `<button type="button" class="food" data-do="food" aria-label="食物，點選高亮說明"><span aria-hidden="true">${die(5)}</span>食物</button>`
+const example = (n,total,rage=false)=>`<span class="eg" role="img" aria-label="${n}/${total} 星${rage?'，旁邊多一顆暴走星':''}">
+  <span class="stars">${Array.from({length:total},(_,k)=>`<em class="${k<n?'filled':''}">${i('star')}</em>`).join('')}</span>${rage?rageSvg('rage-mark','暴走星'):''}</span>`
+const outcome = (kind,name,when,sample,text)=>`<li class="out ${kind}">
+  <div class="verdict"><b>${name}</b><small>${when}</small>${sample}</div><div class="effect">${text}</div></li>`
+
+// 大廳與說明書共用同一份重點規則；compact 只調整版面，文字不變。
+export const howto = (compact=false)=>`<div class="howto${compact?' compact':''}">
+  <p class="goal">${points}先得到 <b>15 分</b>就獲勝。</p>
+  <p>每回合自動擲 <b>3 顆</b>骰子。<small class="note">＊注意：首回合玩家會多 3 顆開局骰。</small></p>
+  <p class="take">玩家只需從桌上選擇一個點數，並將相同點數的骰子<b>全部帶走</b>。<small>沒帶走的骰子會留在桌上。</small></p>
+  <p class="feed"><span class="foodsrc">帶走的骰子會成為${food}</span>，餵給該點數的怪物：</p>
+  <ul>
+    <li class="each">每一個${food}會使怪物提升 1 星${star}。</li>
+    ${outcome('grow','成長','星數 ＜ 進化值',example(3,5),
+      `保留${star}並發動成長效果。<small class="note">＊注意：吃${food}才會發動成長效果。因為效果增加的${star}不會發動成長效果。</small>`)}
+    ${outcome('evolve','進化','星數 ＝ 進化值',example(5,5),
+      `清空${star}，獲得${star}數量的分數${points}。<small class="note">＊注意：不會發動成長效果。</small>`)}
+    ${outcome('rage','暴走','星數 ＞ 進化值',example(5,5,true),
+      `清空${star}，發動暴走效果。`)}
+  </ul></div>`
+export const guide = `${howto(true)}<p class="more">${i('book')}完整說明與怪物效果請點右上方的說明書。</p>`
+export const rules = `${howto()}<h3>怪物效果</h3>${faces.map(details).join('')}
+  <h3>細節補充</h3>
+  <p>每回合限時 30 秒，30 秒內未選由 AI 代選一次。</p>
+  <p>領先對手依分數、總星數、出手先後決定。怪物同星選點數較大的。</p>
+  <p>失去所有星的怪物回到未召喚狀態。</p>`
 export function log(s) {
   return s.history.map(e=>`<div class="entry"><b>#${e.turn} · ${h(e.name)}</b>　${e.text}
   <p>${e.details.map(c=>h(c.name)+' '+delta(c)).join(' ｜ ')}</p></div>`).join('')||'尚無回合紀錄'

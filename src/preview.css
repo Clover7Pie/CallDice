@@ -11,7 +11,7 @@
   display:none;position:absolute;right:3%;bottom:100%;width:min(23%,36px);
   pointer-events:none;filter:drop-shadow(0 1px 1px #fff8d8);transform-origin:25% 85%
 }
-.linked .rage-star{display:block}
+.linked .rage-star,.rage-star.held{display:block}
 @media(prefers-reduced-motion:no-preference){
   .linked .rage-star{animation:rage-pop .46s ease-out both}
 }

@@ -279,6 +279,8 @@ document.addEventListener('click',e=>{
       }
       break
     case 'rules': dialog('遊戲規則',rules);break
+    // 有滑鼠的裝置靠 :hover 高亮；觸控裝置沒有 hover，改成輕點切換。
+    case 'food': if (!matchMedia('(hover:hover)').matches) btn.closest('.howto').classList.toggle('lit');break
     case 'history': dialog('回合紀錄',log(s));break
     case 'settings': settings();break
     case 'mute': a.mute=!a.mute; audioSettings(a);refreshSound();save();break
