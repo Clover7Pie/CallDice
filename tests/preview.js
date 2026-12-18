@@ -100,6 +100,15 @@ try {
   await page.mouse.move(0,0)
   assert.equal(await tip.isVisible(),false)
 
+  const labelColor = name=>tip.locator('b',{hasText:name}).evaluate(el=>getComputedStyle(el).color)
+  await card(0,5).hover()
+  assert.equal(await labelColor('成長'),'rgb(122, 255, 210)')
+  assert.equal(await labelColor('進化'),'rgb(255, 203, 55)','進化標籤用獎盃的橘黃色')
+  assert.equal(await labelColor('暴走'),'rgb(255, 173, 150)')
+  await card(0,2).hover()
+  assert.equal(await labelColor('暴走'),'rgb(255, 173, 150)','沒有進化行的怪物，暴走標籤也要維持原色')
+  await page.mouse.move(0,0)
+
   await mount([{4:4},{1:4,3:1},{5:4},{3:3}],[1,2,3,4,4,5,6])
   await group(4).hover()
   const mark = label=>page.getByRole('img',{name:label,exact:true})

@@ -7,8 +7,8 @@ function tooltip(face,stars) {
   return `<div class="monster-tip" role="tooltip" id="monster-tip">
     <div><strong>${name}</strong> ${face} 點 <span>${icon('star')} ${stars}/${limit}</span></div>
     <p><b>成長</b>${grow}</p>
-    ${evolve?`<p><b>進化</b>${evolve}</p>`:''}
-    <p><b>暴走</b><strong>${rage}</strong>　${desc}</p>
+    ${evolve?`<p><b class="evolve">進化</b>${evolve}</p>`:''}
+    <p><b class="rage">暴走</b><strong>${rage}</strong>　${desc}</p>
   </div>`
 }
 
