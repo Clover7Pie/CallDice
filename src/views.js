@@ -111,7 +111,8 @@ function starRow(n,f,preview,held=false) {
 function player(s,p,own,previews,active) {
   const m = s.members[p], {stars,score} = s.game.players[p]
   const up = p===s.game.current
-  const raging = own && up && s.phase==='fx' && s.events.some(e=>e.type==='rage')
+  // 暴走星只留到星星歸零的暴走幕之前，之後隨星星一起消失。
+  const raging = own && up && s.phase==='fx' && s.events[0].type!=='rage' && s.events.some(e=>e.type==='rage')
   return `<div class="player ${own?'self':'other'} ${up?'up':''}" data-player="${p}">
     <div class="status">${badge(m)}<small>${m.proxy?'AI 代理':m.bot?'AI':own?'你':''}</small>
     ${up?'<b class="turnTag">行動中</b>':''}
@@ -220,8 +221,8 @@ function overlay(s,id) {
 }
 const gargoyleNote = '崩落先扣石像鬼自己的星，再從星數最高的怪物開始保護。'
 export function details(f) {
-  const [name,limit,grow,rage,desc] = monsters[f]
-  return `<div class="detail">${art(f)}<div><strong>${f} · ${name}　★ ${limit}</strong><p>${grow}</p><p><b>${rage}</b>　${desc}</p></div>
+  const [name,limit,grow,rage,desc,evolve] = monsters[f]
+  return `<div class="detail">${art(f)}<div><strong>${f} · ${name}　★ ${limit}</strong><p>${grow}</p>${evolve?`<p><b>進化</b>　${evolve}</p>`:''}<p><b>${rage}</b>　${desc}</p></div>
     ${f===3?`<p class="detail-note">${gargoyleNote}</p>`:''}</div>`
 }
 

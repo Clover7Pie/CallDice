@@ -19,14 +19,14 @@ function ragePick() {
 const heldStar = html => html.includes('rage-star held')
 const prefs = {name:'甲',color:1,bots:2,level:1,mute:false}
 
-test('暴走星從餵食到暴走動畫結束都留在自己的怪物卡上',()=>{
+test('暴走星留在餵食幕，暴走幕隨星星歸零一起消失',()=>{
   const s = ragePick()
   assert.deepEqual(s.events.map(e=>e.type),['feed','rage'])
   assert.equal(s.phase,'fx')
   assert.ok(heldStar(board(s,0,prefs)),'餵食幕')
   advance(s)
   assert.equal(s.events[0].type,'rage')
-  assert.ok(heldStar(board(s,0,prefs)),'暴走幕')
+  assert.ok(!heldStar(board(s,0,prefs)),'暴走幕與星星一起消失')
   advance(s)
   assert.equal(s.phase,'roll')
   assert.ok(!heldStar(board(s,0,prefs)),'播完後消失')
@@ -76,4 +76,11 @@ test('大廳直接顯示玩法與說明書提示，但不含細節補充',()=>{
   for (const text of ['先得到','全部帶走','沒帶走的骰子會留在桌上','請點右上方的說明書']) assert.ok(html.includes(text),text)
   assert.ok(!html.includes('細節補充'))
   assert.ok(!html.includes('30 秒'))
+})
+
+test('旋風鳥沒有成長效果，只有它多一欄進化說明',()=>{
+  assert.ok(rules.includes('沒有成長效果。'))
+  assert.equal(rules.match(/<b>進化<\/b>　得 5 分/g).length,1)
+  assert.ok(details(5).includes('每顆再得 1 分'))
+  assert.ok(!details(4).includes('<b>進化</b>'))
 })

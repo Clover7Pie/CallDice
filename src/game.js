@@ -6,7 +6,7 @@ export const monsters = [
   ['哥布林', 5, '偷取領先對手星數最多的怪物 1 星。', '大搶劫', '從每位有分數的對手身上搶走 1 分。'],
   ['石像鬼', 6, '守護常駐，有星時代替己方怪物承受扣星和偷星，超出的傷害由原目標承受。', '崩落', '每位對手的所有怪物各失去 1 星。'],
   ['狼人', 5, '領先對手星數最多的怪物失去 1 星。', '狼嚎', '每位對手星數最多的怪物失去 3 星。'],
-  ['旋風鳥', 6, '進化時每顆剩餘骰子額外得 1 分，並清空中央。', '龍捲', '清空中央，每位對手星數最多的怪物失去 1 星。'],
+  ['旋風鳥', 7, '沒有成長效果。', '龍捲', '清空中央，每位對手星數最多的怪物失去 1 星。', '得 5 分，場中央剩下的骰子每顆再得 1 分，之後清空中央。'],
   ['惡魔', 4, '每位對手星數最多的怪物失去 1 星。', '血之契約', '每位對手失去 2 分，最低 0 分。']
 ]
 export const nameOf = f => monsters[f][0]
@@ -104,11 +104,13 @@ export function resolve(before, face, record = true) {
   let outcome = 'grow'
   if (stars === cap(face)) {
     outcome = 'evolve'
+    // 旋風鳥進化固定 5 分，場中央剩下的骰子每顆再 1 分，算完收回。
+    const base = face === 5 ? 5 : stars
     const bonus = face === 5 ? game.dice.length : 0
     if (face === 5) game.dice = []
     change(current,face,-stars)
-    change(current,0,stars+bonus)
-    frame('evolve',nameOf(face)+'進化！ +'+(stars+bonus)+' 分'+(bonus ? '（含餘骰 '+bonus+' 分）' : ''))
+    change(current,0,base+bonus)
+    frame('evolve',nameOf(face)+'進化！ +'+(base+bonus)+' 分'+(bonus ? '（含餘骰 '+bonus+' 分）' : ''))
   } else if (stars > cap(face)) {
     outcome = 'rage'
     change(current,face,-stars)

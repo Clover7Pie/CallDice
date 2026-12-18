@@ -3,10 +3,11 @@ import {monsters,nameOf,resolve} from './game.js'
 import {icon} from './icons.js'
 
 function tooltip(face,stars) {
-  const [name,limit,grow,rage,desc] = monsters[face]
+  const [name,limit,grow,rage,desc,evolve] = monsters[face]
   return `<div class="monster-tip" role="tooltip" id="monster-tip">
     <div><strong>${name}</strong> ${face} 點 <span>${icon('star')} ${stars}/${limit}</span></div>
     <p><b>成長</b>${grow}</p>
+    ${evolve?`<p><b>進化</b>${evolve}</p>`:''}
     <p><b>暴走</b><strong>${rage}</strong>　${desc}</p>
   </div>`
 }

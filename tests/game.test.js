@@ -36,7 +36,7 @@ test('達到進化值直接進化，超量直接暴走，不先成長',()=>{
   for (const f of faces) {
     const g = setup(times(f,cap(f)),[{},{}])
     const r=resolve(g,f)
-    assert.equal(r.gain,cap(f))
+    assert.equal(r.gain,f===5 ? 5 : cap(f))
     assert.equal(r.game.players[0].stars[f],0)
     assert.deepEqual(r.frames.map(x=>x.type),['feed','evolve'])
     g.dice.push(f)
@@ -77,9 +77,10 @@ test('大搶劫只收實際分數，也可觸發 15 分勝利',()=>{
   assert.equal(r.win,true)
 })
 test('旋風鳥進化含餘骰，暴走清場且扣星',()=>{
-  const g = setup([1,3,3,5,5,6],[{5:4},{1:1}])
+  assert.equal(cap(5),7)
+  const g = setup([1,3,3,5,5,6],[{5:5},{1:1}])
   const r = resolve(g,5)
-  assert.equal(r.gain,10)
+  assert.equal(r.gain,9)
   assert.equal(r.game.dice.length,0)
   g.dice.push(5)
   const rage=resolve(g,5)
