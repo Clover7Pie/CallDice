@@ -1,6 +1,6 @@
 import { startGame, nextTurn, resolve, chooseAI, faces } from './game.js'
 
-export const version = '0.2.4'
+export const version = '0.3.0'
 export const difficulties = ['簡單','普通','困難']
 export const colors = ['紅','藍','綠','黃','紫','棕','灰紅','灰藍','灰綠','灰黃','灰紫','灰棕']
 export const palette = ['#e44955','#277eee','#0eaa70','#ffc529','#904fe2','#916049']
@@ -89,9 +89,10 @@ export function advance(s) {
   }
 }
 
-export function join(s,profile,returnID) {
+export function join(s,profile,returnID,returnOnly=false) {
   if (s.phase==='count') return {error:'倒數中，請稍後再試'}
   if (s.phase==='room') {
+    if (returnOnly) return {error:'房間已回到等待區，請從大廳加入'}
     if (s.members.length>=4) return {error:'房間已滿'}
     const m = member(s.nextID++,profile,s.members)
     s.members.push(m)
@@ -109,6 +110,8 @@ export function join(s,profile,returnID) {
     resumeIfFull(s)
     return {id:previous.id}
   }
+  if (returnOnly) return returnID ?
+    {error:'原席位仍在連線，請稍後再試'} : {error:'原席位已失效，請刷新大廳',expired:true}
   const vacancy = s.members.find(m=>m.open && m.missing)
   if (!vacancy) return {error:'對戰進行中，請用原瀏覽器重連或等待開放席位'}
   const id = vacancy.id

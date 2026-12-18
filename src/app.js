@@ -1,9 +1,10 @@
 import './style.css'
-import {lobby,room,board,swatches,paint,rules,log,details,h,die} from './views.js'
+import {lobby,lobbyRooms,room,board,swatches,paint,rules,log,details,h,die} from './views.js'
 import {bindPreviews} from './preview.js'
 import {icon} from './icons.js'
 import {unlock,audioSettings,sound} from './sound.js'
 import {Link} from './net.js'
+import {listRooms,lobbyAvailable} from './directory.js'
 import {makeRoom,begin,addBot,advance,command,cleanName,current,settleProxies} from './room.js'
 import {nameOf} from './game.js'
 
@@ -17,6 +18,7 @@ function save() {
 }
 let s,link,id=0,authority=true, timer, toastTimer, composing=false, lastScene, lastMove=0, modalType
 let unbindPreviews
+let directory
 const notice = message=>{
   $('#toast').textContent = message
   $('#toast').classList.add('show')
@@ -49,22 +51,38 @@ function home(message) {
   $('#cursors').replaceChildren()
   fx.replaceChildren()
   document.body.className = 'home'
-  app.innerHTML = lobby(a)
+  directory = {}
+  app.innerHTML = lobby(a,directory)
+  refreshLobby()
   if (message) notice(message)
 }
-async function copy(code) {
-  try {
-    await navigator.clipboard.writeText(code)
-    notice('已複製邀請碼')
-  } catch {
-    const el = document.createElement('textarea')
-    el.value = code
-    document.body.append(el)
-    el.select()
-    const ok = document.execCommand('copy')
-    el.remove()
-    notice(ok?'已複製邀請碼':'請手動複製邀請碼 '+code)
+function renderDirectory() {
+  const list = $('#room-list')
+  if (!list) return
+  $('[data-do="host"]').disabled = directory.disabled
+  $('[data-do="refresh"]').disabled = directory.disabled || directory.loading
+  list.setAttribute('aria-busy',String(Boolean(directory.loading)))
+  list.innerHTML = lobbyRooms(directory)
+}
+async function refreshLobby() {
+  if (!$('#room-list')) return
+  if (!lobbyAvailable || !navigator.onLine) {
+    directory = {disabled:true,message:lobbyAvailable?'連上網路即可使用多人連線。':'目前未設定多人連線大廳。'}
+    renderDirectory()
+    return
   }
+  if (directory.loading) return
+  const request = directory
+  Object.assign(request,{disabled:false,loading:true,rooms:[],reconnect:[],message:'正在載入房間…'})
+  renderDirectory()
+  try {
+    const {rooms,reconnect} = await listRooms()
+    Object.assign(request,{rooms,reconnect,message:rooms.length||reconnect.length?'':'目前沒有可加入的房間。'})
+  } catch {
+    request.message = '載入失敗，請按「刷新大廳」再試。'
+  }
+  request.loading = false
+  if (request===directory) renderDirectory()
 }
 function cursor({id:other,x,y}) {
   const m = s?.members.find(p=>p.id===other)
@@ -80,10 +98,10 @@ function cursor({id:other,x,y}) {
   clearTimeout(node.fade)
   node.fade = setTimeout(()=>node.remove(),2400)
 }
-function connect(code) {
+function connect(code,reconnect=false) {
   dialog('連線中','正在連接房間…','connecting')
-  link = new Link({notice,update,created:copy,failed:home,cursor})
-  try {link.start(a,code)} catch {home('無法建立 WebRTC 連線，請使用支援的瀏覽器。')}
+  link = new Link({notice,update,failed:home,cursor})
+  try {link.start(a,code,reconnect)} catch {home('無法建立 WebRTC 連線，請使用支援的瀏覽器。')}
 }
 function act(action) {
   if (!s) return
@@ -219,7 +237,6 @@ document.addEventListener('input',e=>{
   const el = e.target
   if (composing || e.isComposing) return
   if (el.id==='player') nameInput(el)
-  if (el.id==='code') el.value = el.value.toUpperCase().replace(/[^A-Z0-9]/g,'')
   if (el.dataset.setting) {
     a[el.dataset.setting] = Number(el.value)
     el.nextElementSibling.value = el.value
@@ -246,9 +263,7 @@ function stepper(k,n) {
   } else {
     const base = k==='bots'?1:0
     a[k] = base + (a[k]-base+n+3)%3
-    const code = $('#code').value
-    app.innerHTML = lobby(a)
-    $('#code').value = code
+    app.innerHTML = lobby(a,directory)
   }
   save()
 }
@@ -294,19 +309,17 @@ document.addEventListener('click',e=>{
       break
     }
     case 'host': save();connect();break
-    case 'join': {
-      const code = $('#code').value.trim().toUpperCase()
-      if (!/^[A-Z0-9]{6}$/.test(code)) {notice('請輸入 6 碼英文或數字邀請碼');$('#code').focus();break}
+    case 'refresh': refreshLobby();break
+    case 'join': case 'reconnect': {
       save()
-      connect(code)
+      connect(param,action==='reconnect')
       break
     }
-    case 'copy': copy(s.code);break
     case 'ready': case 'bot': case 'again': case 'remove': act({kind:action,id:n}); break
     case 'pick': pick(n);break
     case 'info': dialog(nameOf(n),details(n));break
     case 'exit':
-      dialog('離開遊戲？',`<p>${s.code ? (id?'其他玩家將暫停等待，你可以用邀請碼重連。':'房間會解散，其他玩家將各自與 AI 繼續遊戲。'):'這一局的進度將會消失。'}</p>
+      dialog('離開遊戲？',`<p>${s.code ? (id?'其他玩家將暫停等待，你可以從大廳重新連線。':'房間會解散，其他玩家將各自與 AI 繼續遊戲。'):'這一局的進度將會消失。'}</p>
         <footer><button class="big pale" data-do="leave">離開</button><button class="big gold" data-do="close">繼續遊戲</button></footer>`)
       break
     case 'leave': home();break
@@ -316,7 +329,6 @@ document.addEventListener('click',e=>{
 modal.addEventListener('cancel',()=>{if (modalType==='connecting') home()})
 document.addEventListener('keydown',e=>{
   if (e.isComposing || composing || e.repeat || e.keyCode===229 || modal.open) return
-  if (e.target.id==='code' && e.key==='Enter') $('[data-do="join"]').click()
   if (s?.phase==='pick' && /^[1-6]$/.test(e.key)) pick(Number(e.key))
 })
 document.addEventListener('pointermove',e=>{
@@ -326,4 +338,7 @@ document.addEventListener('pointermove',e=>{
   }
 })
 window.addEventListener('pagehide',()=>link?.shutdown())
+window.addEventListener('pageshow',e=>{if (e.persisted) home()})
+window.addEventListener('online',refreshLobby)
+window.addEventListener('offline',refreshLobby)
 home()

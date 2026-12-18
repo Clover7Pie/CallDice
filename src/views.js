@@ -14,14 +14,22 @@ export const badge = m=>`<span class="id c${m.color%6}" style="background:${pain
 const title = `<img class="title" src="${asset('title.webp')}" alt="招喚骰">`
 const brand = `<div class="brand">${title}<small>v${version}</small></div>`
 const total = n => `<span class="points">${i('trophy')}<b>${n}</b><small>/ ${goal}</small></span>`
-const copyCode = s => `<button class="code" data-do="copy" title="複製邀請碼">邀請碼 <b>${s.code}</b> ${i('copy')}</button>`
 function step(label,prop,value,symbol,locked=false) {
   return `<div class="step"><span>${i(symbol)}${label}</span><div>
   <button data-do="${prop}:-1" aria-label="減少${label}" ${locked?'disabled':''}>${i('left')}</button>
   <strong>${value}</strong><button data-do="${prop}:1" aria-label="增加${label}" ${locked?'disabled':''}>${i('right')}</button>
   </div></div>`
 }
-export function lobby(a) {
+export function lobbyRooms({rooms=[],reconnect=[],message=''}={}) {
+  const row = ({id,name,occupied,status},back=false)=>`<li><button class="room-option" data-do="${back?'reconnect':'join'}:${h(id)}">
+    <span><strong>${h(name)}的房間</strong>${!back && status==='replacement'?'<small>對戰中・可補位</small>':''}</span>
+    <span class="room-action">${back?'重新連線':`${occupied} / 4 · 加入 ${i('enter')}`}</span>
+    </button></li>`
+  return `${message ? `<p class="room-message" role="status">${h(message)}</p>` : ''}
+    ${rooms.length || reconnect.length ? `<ul class="room-options">${reconnect.map(r=>row(r,true)).join('')}
+      ${rooms.map(r=>row(r)).join('')}</ul>` : ''}`
+}
+export function lobby(a,directory={}) {
   return `<section class="lobby">
     <header><div class="profile">
       <span class="portrait">${art(1)}</span>
@@ -37,9 +45,13 @@ export function lobby(a) {
           ${step('AI 難度','level',difficulties[a.level],'bot')}
         </div>
         <div class="separator"><b>多人連線</b></div>
-        <button class="big blue" data-do="host">${i('party')}創建房間</button>
-        <div class="join"><label>${i('key')}<input id="code" aria-label="邀請碼" placeholder="邀請碼" maxlength="6" autocomplete="off" spellcheck="false"></label>
-        <button class="big green" data-do="join">${i('enter')}加入房間</button></div>
+        <button class="big blue" data-do="host" ${directory.disabled?'disabled':''}>${i('party')}創建房間</button>
+        <section class="directory" aria-labelledby="rooms-heading">
+          <div class="directory-heading"><h2 id="rooms-heading">大廳房間</h2>
+            <button class="mini refresh" data-do="refresh" ${directory.disabled||directory.loading?'disabled':''}>${i('refresh')}刷新大廳</button>
+          </div>
+          <div id="room-list" aria-busy="${Boolean(directory.loading)}">${lobbyRooms(directory)}</div>
+        </section>
       </div>
     </div>
     <aside class="panel guide" aria-label="遊戲玩法">${guide}</aside>
@@ -55,8 +67,7 @@ export function room(s,id,a) {
   const me = s.members.find(x=>x.id===id)
   const counting = s.phase==='count'
   return `<section class="room"><header>${brand}${tools(a)}</header>
-    <div class="panel waiting"><h2>冒險房間 <small>${s.members.length} / 4</small></h2>
-    ${copyCode(s)}
+    <div class="panel waiting"><h2>${h(s.members[0].name)}的房間 <small>${s.members.length} / 4</small></h2>
     <div class="seats">${[0,1,2,3].map((n)=>{
       const m = s.members[n]
       if (!m) return `<div class="seat empty"><span>${n+1}</span>等待玩家加入${!id?'<button class="mini" data-do="bot">＋ 加入 AI</button>':''}</div>`
@@ -66,7 +77,7 @@ export function room(s,id,a) {
         ${m.bot&&!id?round('remove:'+m.id,'close','移除 AI'):''}</div>`
     }).join('')}</div>
     ${step('AI 難度','level',difficulties[s.level],'bot',!!id||counting)}
-    <div class="center">${counting?`<strong class="count">${s.tick}</strong>`:s.members.length<2?'邀請朋友或加入 AI 即可開始':'全員準備後倒數開始'}</div>
+    <div class="center">${counting?`<strong class="count">${s.tick}</strong>`:s.members.length<2?'等候大廳玩家加入，也可加入 AI':'全員準備後倒數開始'}</div>
     <footer><button class="big pale" data-do="leave">退出房間</button><button class="big ${me.ready?'grey':'gold'}" data-do="ready">${me.ready?'按下取消準備':'準備開始'}</button></footer>
     </div></section>`
 }
@@ -208,9 +219,10 @@ function overlay(s,id) {
   else if (s.phase==='pause') {
     const me = s.members.find(x=>x.id===id)
     const voters = s.members.filter(x=>!x.missing&&!isAI(x))
-    body = `<h2>玩家斷線，已暫停</h2>${copyCode(s)}
+    body = `<h2>玩家斷線，已暫停</h2>
+      <p>原玩家可回大廳按「重新連線」。</p>
       ${s.members.filter(x=>x.missing).map(m=>`<div class="lost">${badge(m)}
-        ${m.open?'已開放席位，等候玩家加入':`<div>${['wait','ai','open'].map((choice,j)=>{
+        ${m.open?'席位已開放，等候大廳玩家加入':`<div>${['wait','ai','open'].map((choice,j)=>{
           const votes = voters.filter(x=>(x.votes?.[m.id]||'wait')===choice).length
           return `<button class="mini ${(me.votes?.[m.id]||'wait')===choice?'chosen':''}" data-do="vote:${m.id}:${choice}">${['等待','AI 代理','開放席位'][j]} ${votes}/${voters.length}</button>`
         }).join('')}</div>${!id?`<div><button class="mini" data-do="force:${m.id}:ai">強制 AI 代理</button>

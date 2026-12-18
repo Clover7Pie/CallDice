@@ -11,14 +11,14 @@ const shapes = {
   gear:'<path d="m10 2-.7 2.6-2.2 1.2-2.5-.6-2.3 4 1.9 2v2L2.3 15l2.3 4 2.7-.6 2 1.1.7 2.5h4l.7-2.5 2-1.1 2.7.6 2.3-4-1.9-1.8v-2l1.9-2-2.3-4-2.5.6-2.2-1.2L14 2Z"/><circle cx="12" cy="12" r="3.2"/>',
   left:'<path d="m15 5-7 7 7 7"/>',right:'<path d="m9 5 7 7-7 7"/>',
   plus:'<path d="M4 12h16M12 4v16"/>',close:'<path d="M5 5l14 14M5 19 19 5"/>',
-  check:'<path d="m4 12 5 5L20 6"/>',copy:'<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16Q2 16 2 14V4q0-2 2-2h10q2 0 2 2"/>',
+  check:'<path d="m4 12 5 5L20 6"/>',
   star:'<path fill="currentColor" d="m12 2 3.3 6.5 7 1.1-5 5 1.3 7L12 18l-6.6 3.6 1.3-7-5-5 7-1.1z"/>',
   time:'<circle cx="12" cy="12" r="9.5"/><path d="M12 6v6l4 2"/>',
   trophy:'<path d="M6 3h12v4q0 8-6 8T6 7ZM6 5H2q0 7 6 7m10-7h4q0 7-6 7m-4 3v5m-5 1h10"/>',
   history:'<path d="M3 4v6h6M3 10a9 9 0 1 1 1 7m8-10v5l4 2"/>',
   cursor:'<path stroke="white" stroke-width="1.5" fill="currentColor" d="M2 2l19 10-9 1-4 9z"/>',
   bot:'<rect x="3" y="7" width="18" height="14" rx="4"/><path d="M12 7V3m-2 0h4M8 12v2m8-2v2m-6 3h4M1 12v4m22-4v4"/>',
-  key:'<circle cx="7.5" cy="15.5" r="5"/><path d="M11 12 21 2m-5 5 3 3m0-6 3 3"/>',
+  refresh:'<path d="M20 4v6h-6M4 20v-6h6M5 8a8 8 0 0 1 14-2l1 4M19 16a8 8 0 0 1-14 2l-1-4"/>',
   up:'<path d="M12 21V4m-7 7 7-7 7 7"/>',
   bolt:'<path fill="currentColor" d="M14 2 4 14h7l-1 8 10-12h-8z"/>'
 }

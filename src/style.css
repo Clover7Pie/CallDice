@@ -58,7 +58,7 @@ h1 span:before,h1 span:after{content:'✦';color:#ffdf53;letter-spacing:normal;f
 .big.start{height:clamp(60px,8vh,84px);font-size:clamp(24px,3.2vh,33px);border-radius:21px}
 .start .ico{width:.92em;rotate:-6deg}
 .selectors{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:5px}
-.step,.step>div,.step>span,.separator,.join,.join label,.center,.code,.lost>div{display:flex;align-items:center;justify-content:center}
+.step,.step>div,.step>span,.separator,.center,.lost>div{display:flex;align-items:center;justify-content:center}
 .step{gap:7px;flex-direction:column;font-size:15px;color:#684536;line-height:1.15}
 .step>span{gap:5px}
 .step>div{justify-content:space-between;gap:2px;border:2px solid #d4a96b;background:#fff9e5;box-shadow:inset 0 2px #f7dfad;border-radius:12px;width:100%;color:#473348;height:clamp(34px,4.5vh,45px);font-size:17px}
@@ -68,11 +68,17 @@ h1 span:before,h1 span:after{content:'✦';color:#ffdf53;letter-spacing:normal;f
 .separator:before,.separator:after{content:"";height:2px;flex:1;background:linear-gradient(90deg,transparent,#d9a560)}
 .separator:after{rotate:180deg}
 .separator b:before,.separator b:after{content:'✦';color:#d79135;margin:0 6px}
-.join{gap:10px;margin-top:4px}
-.join label{width:46%;height:clamp(47px,6.4vh,62px);border:2px solid #b07a46;border-radius:14px;gap:4px;background:#fffdf7;box-shadow:inset 0 3px 0 #e7c69888;color:#b69268;padding:0 8px;margin-top:4px}
-.join input{text-align:center;color:#523956;font-size:clamp(15px,1.3vw,19px);text-transform:uppercase}
-.join input::placeholder{color:#927451;letter-spacing:2px}
-.join button{font-size:clamp(16px,1.45vw,21px);flex:1}
+.directory{margin-top:1px;padding:9px 10px 8px;border:2px solid #d4a96b;border-radius:15px;background:#fff9e5}
+.directory-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.directory-heading h2{font-size:16px;color:#684536}
+.directory .refresh{min-height:34px;white-space:nowrap}
+.directory .refresh:disabled,.menu .big:disabled{opacity:.55}
+.room-message{padding:9px 1px 2px;font-size:14px;color:#715636}
+.room-options{list-style:none;display:grid;gap:5px;margin:7px 0 0;padding:3px 4px 3px 2px;max-height:150px;overflow-y:auto;scrollbar-width:thin}
+.room-option{width:100%;min-height:42px;justify-content:space-between;gap:8px;text-align:left;border:1px solid #e0c28b;border-radius:9px;background:#fffdf7;padding:5px 8px;line-height:1.25}
+.room-option>span:first-child{min-width:0;overflow-wrap:anywhere}
+.room-option small{display:block;margin-top:2px;color:#805321}
+.room-action{flex:none;color:#156045;font-size:13px;white-space:nowrap}
 .version{position:absolute;bottom:17px;right:21px;color:white;font:bold 15px system-ui;letter-spacing:1px;text-shadow:0 1px 2px #274223;background:#203a5080;border-radius:20px;padding:3px 13px}
 .brand{gap:6px;align-items:end;color:white;text-shadow:0 1px 4px #153355;line-height:1.2}
 .brand img{width:126px}
@@ -81,8 +87,6 @@ h1 span:before,h1 span:after{content:'✦';color:#ffdf53;letter-spacing:normal;f
 .waiting{width:min(510px,96vw);padding:28px;text-align:center;display:grid;gap:15px}
 h2{font-size:25px;display:flex;align-items:center;gap:8px;justify-content:center;overflow-wrap:anywhere}
 h2 small{font-size:16px;color:#a06a38}
-.code{background:#ffe5aa;border:2px dashed #daa158;border-radius:14px;padding:7px;color:#86431e;gap:14px;width:100%}
-.code b{font:bold 25px system-ui;letter-spacing:.12em;color:#473354}
 .seats,.winners{display:grid;gap:7px}
 .seat{display:flex;align-items:center;gap:7px;border:2px solid #ead19a;border-radius:14px;background:#fffdf5;padding:6px 10px;height:53px}
 .seat .id{max-width:49%;display:block}
@@ -172,10 +176,11 @@ dialog .panel{padding:23px 26px 30px}
 .guide .more{display:flex;align-items:center;justify-content:center;gap:.4em;margin:0;padding-top:7px;border-top:2px dashed #dfc799;font-size:13px;color:#6d5a4a}
 @keyframes appear{from{opacity:0;transform:scale(.94)}}
 @keyframes bump{0%{transform:scale(.6)}55%{transform:scale(1.18)}}
+@media(min-width:761px) and (min-aspect-ratio:4/5){.lobby{padding-top:43px}}
 @media(min-aspect-ratio:2/1){.home #scene{background-size:100% 100%}.welcome{padding:15px 0}.menu{width:min(400px,36vw)}}
 @media(max-height:740px) and (min-width:761px){
 .welcome{gap:14px;padding:12px 0 26px}h1{width:min(36vw,60vh)}
-.menu{gap:13px;padding:19px 22px 26px}.big.start{height:56px}.step{gap:4px}.separator{font-size:14px}.join{margin-top:5px}
+.menu{gap:13px;padding:19px 22px 26px}.big.start{height:56px}.step{gap:4px}.separator{font-size:14px}
 }
 @media(max-aspect-ratio:3/2) and (min-width:761px){.home #scene{background-size:110% 100%}}
 @media(max-width:920px){.round{width:42px;height:42px;font-size:18px}nav{gap:7px}.profile .id{width:115px}.profile input{font-size:15px}}
@@ -191,7 +196,6 @@ h1{width:min(64vw,325px)}h1 span{font-size:14px}
 .menu{width:min(90vw,395px);gap:14px;padding:20px 20px 28px}
 .big{height:48px;font-size:20px}.big.start{height:55px;font-size:24px}
 .step{gap:5px;font-size:14px}.step>div{height:35px;font-size:16px}
-.join{gap:7px}.join label{padding:0 4px;height:46px}.join button{font-size:16px}.join input{font-size:16px}
 .separator{font-size:13px}.version{font-size:12px;bottom:4px;right:10px}
 .waiting{padding:22px 15px;gap:12px}.seat{gap:4px;padding:4px 6px;font-size:14px}
 .seat .round{width:26px}.seat .id{max-width:36%;padding:4px 6px}
@@ -202,7 +206,7 @@ dialog .panel{padding:17px 14px 22px}
 @media(max-width:760px) and (max-height:768px){
 .welcome{padding:68px 0 32px;gap:22svh}
 h1{width:min(64vw,32svh)}
-.menu{padding-block:16px 24px;gap:10px}.big.start{height:48px}.big{height:43px}.join label{height:41px}
+.menu{padding-block:16px 24px;gap:10px}.big.start{height:48px}.big{height:43px}
 .step{gap:2px}.step>div{height:32px}
 }
 @media(min-width:761px) and (max-aspect-ratio:4/5){
@@ -215,5 +219,5 @@ h1{width:min(52vw,39svh)}
 .home #scene{background-image:url(/meadow.webp);background-size:cover}
 .welcome{gap:16px}
 }
-@media(max-width:370px){.profile .id{width:77px}.menu{padding-inline:14px}.join button{font-size:14px}.round{width:35px;height:35px}.step{font-size:13px}.body{font-size:14px}}
+@media(max-width:370px){.profile .id{width:77px}.menu{padding-inline:14px}.round{width:35px;height:35px}.step{font-size:13px}.body{font-size:14px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}}

@@ -1,6 +1,7 @@
 node_modules/
 dist/
 artifacts/
+.wrangler/
 *.log
 .env*.local
 招喚骰.html
